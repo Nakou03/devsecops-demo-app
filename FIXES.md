@@ -12,6 +12,11 @@ Les versions corrigées sont dans [`fixes/`](fixes/).
 | Secret | jeton écrit dans le code | lu depuis l'environnement (`API_TOKEN`) |
 | Dépendances | Flask 2.2.2, Werkzeug 2.2.2, Jinja2 3.1.2, PyYAML 5.3.1 | Flask 3.1.3, Werkzeug 3.1.9, Jinja2 3.1.6, PyYAML 6.0.4 |
 | Image | `python:3.8` en fin de vie, `ADD .`, root | `python:3.13-slim` épinglée par digest, `COPY` ciblé, utilisateur non root, `HEALTHCHECK` |
+| Terraform | bucket S3 en lecture publique, SSH ouvert à `0.0.0.0/0` | blocage de l'accès public, chiffrement KMS, versioning ; SSH limité au réseau d'administration |
+| Kubernetes | conteneur privilégié, root, élévation de privilèges, tag `latest` | non root, `privileged: false`, capacités retirées, FS en lecture seule, ressources bornées, sondes, image par digest |
+
+Les recommandations Checkov restantes (réplication, logs d'accès S3, NetworkPolicy…)
+sont de sévérité LOW : de l'hygiène, ni bloquante ni signalée en avertissement.
 
 ## Cas particulier du secret
 
