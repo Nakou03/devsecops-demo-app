@@ -1,0 +1,25 @@
+# Intégration de la plateforme DevSecOps : c'est tout ce qu'un dépôt doit ajouter.
+name: security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  devsecops:
+    # En production, épingler par SHA de commit (et passer le même SHA en platform-ref).
+    uses: Nakou03/devsecops-platform/.github/workflows/security-scan.yml@main
+    permissions:
+      contents: read
+      security-events: write # publication dans l'onglet Security uniquement
+      actions: read
+    with:
+      platform-ref: main

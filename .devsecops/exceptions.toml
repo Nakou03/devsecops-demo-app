@@ -1,0 +1,12 @@
+# Exceptions de sécurité du dépôt : un risque accepté doit être justifié,
+# avoir un responsable et une date d'expiration (90 jours maximum).
+# Une exception expirée n'est plus appliquée et le pipeline le signale.
+#
+# Exemple (à décommenter) :
+# [[exceptions]]
+# rule_id = "CVE-2020-14343"   # ou : fingerprint = "<empreinte du rapport secgate.json>"
+# package = "PyYAML"           # optionnel : restreint au paquet
+# justification = "yaml.load n'est jamais appelé sur une entrée externe ; mise à jour prévue"
+# owner = "sacha.taupin"
+# expires = 2026-12-31
+# ticket = "SEC-1"

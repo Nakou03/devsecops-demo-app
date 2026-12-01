@@ -1,0 +1,25 @@
+# [CAS IaC] Manifest Kubernetes volontairement mal configuré.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: demo-app
+  template:
+    metadata:
+      labels:
+        app: demo-app
+    spec:
+      containers:
+        - name: demo-app
+          image: demo-vulnerable-app:latest   # tag mutable
+          ports:
+            - containerPort: 5000
+          securityContext:
+            privileged: true                  # conteneur privilégié
+            runAsUser: 0                      # root
+            allowPrivilegeEscalation: true
+          # pas de limits/requests, pas de probes
