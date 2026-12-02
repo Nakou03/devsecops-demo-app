@@ -1,8 +1,9 @@
-# [CAS IaC] Manifest Kubernetes volontairement mal configuré.
+# Version corrigée : conteneur non root, non privilégié, ressources bornées.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: demo-app
+  namespace: demo
 spec:
   replicas: 1
   selector:
@@ -13,13 +14,37 @@ spec:
       labels:
         app: demo-app
     spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: demo-app
-          image: demo-vulnerable-app:latest   # tag mutable
+          # Image épinglée par digest (valeur d'exemple, remplacée par la CI de déploiement).
+          image: ghcr.io/nakou03/devsecops-demo-app@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          imagePullPolicy: Always
           ports:
             - containerPort: 5000
           securityContext:
-            privileged: true                  # conteneur privilégié
-            runAsUser: 0                      # root
-            allowPrivilegeEscalation: true
-          # pas de limits/requests, pas de probes
+            privileged: false
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          livenessProbe:
+            httpGet:
+              path: /user
+              port: 5000
+          readinessProbe:
+            httpGet:
+              path: /user
+              port: 5000
